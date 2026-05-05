@@ -16,13 +16,13 @@ class ReactORdie(arcade.Window):
     react_time_max = 4
 
     ranks = {
-        150: 'Superhuman (cheater)',
-        200: 'World class',
-        250: 'Elite',
-        300: 'Good',
-        325: 'Average',
-        375: 'Slow',
-        425: 'Are you awake?'
+        100: 'Superhuman (cheater)',
+        150: 'World class',
+        200: 'Elite',
+        250: 'Good',
+        275: 'Average',
+        325: 'Slow',
+        400: 'Are you awake?'
     }
 
     def __init__(self, SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE, resizable=False):
