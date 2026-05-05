@@ -40,6 +40,7 @@ class ReactORdie(arcade.Window):
         self.react_wait = random.random() * self.react_time_max + self.react_time_min
 
     def update_lights(self):
+        self.lights = arcade.shape_list.ShapeElementList()
         h_line = self.height // 2
         light_radius = 50
         light_separation = 20
