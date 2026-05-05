@@ -182,11 +182,11 @@ class ReactORdie(arcade.Window):
         """
         self.clear()  # Ryd skærmen med baggrundsfarven.
         self.lights.draw()  # Tegn alle lamperne på én gang (effektivt).
-        self.draw_clock()
 
         # Vi viser kun beskeden (f.eks. "Get ready") hvis vi IKKE er i test-fasen,
         # fordi teksten "GO!" ellers ville blive overskrevet eller forstyrre.
         if not self.state == 'test':
+            self.draw_clock()
             self.draw_message()
 
     def get_result(self):
