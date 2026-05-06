@@ -10,27 +10,21 @@ class ReactORdie(arcade.Window):
 
     # Klasse-variable, der gælder for alle instanser, medmindre de overskrives.
     # Vi bruger dem til at konfigurere spillets udseende og regler.
-    lights = None
     LIGHT_NUMBER = 5  # Antallet af lamper i rækken
 
-    # Liste der holder styr på, om hver enkelt lampe skal være tændt (True) eller slukket (False).
-    # Initialiseres til alle False (slukkede).
-    light_states = [False] * LIGHT_NUMBER
-
     # Farvekonstanter fra arcade.csscolor for at gøre koden læsbar.
-    light_color_on = arcade.csscolor.FIREBRICK  # Rødlig farve (klar/vent)
-    light_color_go = arcade.csscolor.LAWNGREEN  # Grøn farve (kør!)
-    light_color_off = arcade.csscolor.DIM_GRAY  # Grå farve (slukket)
-    light_color_border = arcade.csscolor.BLACK
+    LIGHT_COLOR_ON = arcade.csscolor.FIREBRICK  # Rødlig farve (klar/vent)
+    LIGHT_COLOR_GO = arcade.csscolor.LAWNGREEN  # Grøn farve (kør!)
+    LIGHT_COLOR_OFF = arcade.csscolor.DIM_GRAY  # Grå farve (slukket)
 
     # Tidsindstillinger i sekunder.
-    on_time_pause = 0.75  # Hvor lang tid hver lampe er om at tænde i 'prep'-fasen.
-    react_time_min = 0.5  # Minimum tid før lyset kan blive grønt (forhindrer forudsigelighed).
-    react_time_max = 4  # Maksimum tid før lyset bliver grønt.
+    ON_TIME_PAUSE = 0.75  # Hvor lang tid hver lampe er om at tænde i 'prep'-fasen.
+    REACT_TIME_MIN = 0.5  # Minimum tid før lyset kan blive grønt (forhindrer forudsigelighed).
+    REACT_TIME_MAX = 4  # Maksimum tid før lyset bliver grønt.
 
     # Dictionary der mapper reaktionstid (i millisekunder) til en rang/titel.
     # Bemærk: Nøglerne er i ms, men vores tid i spillet måles i sekunder.
-    ranks = {
+    RANKS = {
         100: 'Superhuman (cheater)',
         150: 'World class',
         200: 'Elite',
@@ -52,6 +46,10 @@ class ReactORdie(arcade.Window):
         # Dette er vigtigt for performance, så vi ikke tegner hver cirkel individuelt hver frame.
         self.lights = arcade.shape_list.ShapeElementList()
 
+        # Liste der holder styr på, om hver enkelt lampe skal være tændt (True) eller slukket (False).
+        # Initialiseres til alle False (slukkede).
+        self.light_states = [False] * self.LIGHT_NUMBER
+
         # Kald reset for at sætte spillets starttilstand.
         self.reset()
 
@@ -68,7 +66,7 @@ class ReactORdie(arcade.Window):
 
         # Beregn en tilfældig ventetid før lyset bliver grønt.
         # random.random() giver et tal mellem 0.0 og 1.0.
-        self.react_wait = random.random() * self.react_time_max + self.react_time_min
+        self.react_wait = random.random() * self.REACT_TIME_MAX + self.REACT_TIME_MIN
 
     def update_lights(self):
         """
@@ -91,11 +89,11 @@ class ReactORdie(arcade.Window):
         for light_on in self.light_states:
             # Bestem farven baseret på om lampen er tændt, og hvilken tilstand spillet er i.
             if light_on and self.state == 'prep':
-                light_color = self.light_color_on  # Rød under opstart
+                light_color = self.LIGHT_COLOR_ON  # Rød under opstart
             elif light_on and self.state == 'test':
-                light_color = self.light_color_go  # Grøn når man skal reagere
+                light_color = self.LIGHT_COLOR_GO  # Grøn når man skal reagere
             else:
-                light_color = self.light_color_off  # Grå hvis slukket
+                light_color = self.LIGHT_COLOR_OFF  # Grå hvis slukket
 
             # Tilføj en udfyldt ellipse (cirkel) til listen af former, der skal tegnes.
             self.lights.append(arcade.shape_list.create_ellipse_filled(
@@ -112,11 +110,11 @@ class ReactORdie(arcade.Window):
 
     def draw_clock(self):
         """
-        Tegner reaktionstiden stort i toppen af skærmen.
+        Tegner reaktionstiden i toppen af skærmen.
         """
         size = 170
         arcade.draw_text(
-            text=round(self.react_time, 3),  # Vis tiden med 3 decimaler.
+            text='%.3f' % self.react_time,  # Vis tiden med 3 decimaler.
             font_size=size,
             x=self.width // 2,  # Centreret horisontalt
             y=self.height - 20 - size,  # Lidt under toppen
@@ -144,7 +142,7 @@ class ReactORdie(arcade.Window):
             # Tjek om den tid, der er gået (wait_time), er større end
             # tiden det tager for den specifikke lampe at skulle tænde.
             # Lampe 0 tænder efter 0.75s, lampe 1 efter 1.5s osv.
-            if self.wait_time >= self.on_time_pause * (light_index + 1):
+            if self.wait_time >= self.ON_TIME_PAUSE * (light_index + 1):
                 self.light_states[light_index] = True
 
     def on_update(self, delta_time):
@@ -161,7 +159,7 @@ class ReactORdie(arcade.Window):
 
             # Hvis alle lamper har været tændt i et stykke tid, skift til 'go' (klar til grøn).
             # Vi tillader lidt ekstra tid (react_time_max) som sikkerhedsmargin.
-            if self.wait_time > self.LIGHT_NUMBER * self.on_time_pause + self.react_time_max:
+            if self.wait_time > self.LIGHT_NUMBER * self.ON_TIME_PAUSE + self.REACT_TIME_MAX:
                 self.state = 'go'
 
         if self.state == 'go':
@@ -194,14 +192,14 @@ class ReactORdie(arcade.Window):
         Beregner spillerens rang baseret på reaktionstiden.
         """
         # Hent alle grænseværdierne (nøglerne) fra ordbogen og lav dem til en liste.
-        tiers = list(self.ranks.keys())
+        tiers = list(self.RANKS.keys())
 
         # Gennemgå tierne. Da en dictionary ikke er sorteret, bør man normalt sortere listen,
         # men her fungerer det, fordi vi returnerer ved første match.
         # Bemærk logikken: Vi sammenligner sekunder (react_time) med millisekunder (tier/1000).
         for tier in tiers:
             if self.react_time <= tier / 1000:
-                return self.ranks[tier]
+                return self.RANKS[tier]
 
         # Hvis tiden er langsommere end den dårligste rang.
         return 'Dead'
