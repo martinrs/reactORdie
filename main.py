@@ -61,7 +61,7 @@ class ReactORdie(arcade.Window):
         self.wait_time = 0  # Tid brugt i 'prep'-fasen (mens lamper tænder).
         self.react_time = 0  # Tid målt fra lyset bliver grønt til spilleren trykker.
         self.light_states = [False] * self.LIGHT_NUMBER  # Sluk alle lamper.
-        self.state = 'start'  # Spillets tilstand: 'start', 'prep', 'test', 'result'.
+        self.state = 'start'  # Spillets tilstand: 'start', 'prep', 'go', 'test', 'result'.
         self.message = 'Spacebar does everything'
 
         # Beregn en tilfældig ventetid før lyset bliver grønt.
@@ -158,7 +158,7 @@ class ReactORdie(arcade.Window):
             self.update_lights()
 
             # Hvis alle lamper har været tændt i et stykke tid, skift til 'go' (klar til grøn).
-            # Vi tillader lidt ekstra tid (react_time_max) som sikkerhedsmargin.
+            # Vi venter i tilfældigt genereret ekstra tid (react_time_max) for øget udfordring.
             if self.wait_time > self.LIGHT_NUMBER * self.ON_TIME_PAUSE + self.REACT_TIME_MAX:
                 self.state = 'go'
 
@@ -171,7 +171,7 @@ class ReactORdie(arcade.Window):
         if self.state == 'test':
             # Når lyset er grønt, tæller vi reaktionstiden op.
             self.react_time += delta_time
-            self.message = 'GO!'
+
 
     def on_draw(self):
         """
@@ -193,9 +193,9 @@ class ReactORdie(arcade.Window):
         """
         # Hent alle grænseværdierne (nøglerne) fra ordbogen og lav dem til en liste.
         tiers = list(self.RANKS.keys())
+        tiers.sort() # Vi sorterer, da en dictionary ikke er sorteret
 
-        # Gennemgå tierne. Da en dictionary ikke er sorteret, bør man normalt sortere listen,
-        # men her fungerer det, fordi vi returnerer ved første match.
+        # Gennemgå tierne og returner ved første match.
         # Bemærk logikken: Vi sammenligner sekunder (react_time) med millisekunder (tier/1000).
         for tier in tiers:
             if self.react_time <= tier / 1000:
@@ -206,7 +206,7 @@ class ReactORdie(arcade.Window):
 
     def on_key_press(self, key, modifiers):
         """
-        Håndterer tastetryk. Her bruger vi 'match-case' (nyere Python syntaks)
+        Håndterer tastetryk. Her bruger vi 'match-case'
         til at styre spillets tilstandsmaskine baseret på Spacebar.
         """
         if key == arcade.key.SPACE:
@@ -220,8 +220,7 @@ class ReactORdie(arcade.Window):
                     # Hvis spilleren trykker før lyset er grønt.
                     self.state = 'result'
                     self.message = 'False start'
-                    # Bemærk: react_time er stadig 0 her, hvilket er korrekt for false start logik,
-                    # men vi kunne også sætte den eksplicit til 0 for klarhed.
+                    # Bemærk: react_time er stadig 0 her, hvilket er korrekt for false start logik.
 
                 case 'test':
                     # Spilleren reagerede korrekt mens lyset var grønt.
