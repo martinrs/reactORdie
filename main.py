@@ -83,7 +83,7 @@ class ReactORdie(arcade.Window):
 
         # Beregn start-positionen (x_pos) så hele rækken af lamper bliver centreret.
         # Formlen trækker halvdelen af rækkens samlede bredde fra skærmens midte.
-        x_pos = self.width // 2 - (light_separation * 5 + light_radius * 3)
+        x_pos = (self.width // 2) - (light_separation * 2 + light_radius * 4)
 
         # Gennemgå listen over lampers tilstand (True/False).
         for light_on in self.light_states:
